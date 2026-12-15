@@ -1,0 +1,9 @@
+[
+ {"Datum":"15.12.2026","Beginn":"19:00","Ende":"21:00","Organisation":"WIR.DE","Raum":"A2 1.02","Veranstaltung":"Yoga-Kurs","Typ":"Sport","Öffentlich":"Anmeldung","Status":"Geplant","Sprache":"Russisch"},
+ {"Datum":"18.12.2026","Beginn":"15:00","Ende":"18:00","Organisation":"Garage 10 e.V.","Raum":"A2 1.09","Veranstaltung":"Weihnachtsbasteln (Demo mit Beschreibung)","Typ":"Workshop","Öffentlich":"Ja","Status":"Bestätigt","Sprache":"Deutsch","Beschreibung":"Demo-Text: Hier steht die kurze Beschreibung, die der Träger in die neue Spalte „Beschreibung“ einträgt.\n\nAbsätze und Links wie https://lab-wir.de werden übernommen.","_demoBild":"/demo/bild.jpg","Flyer / Link":"https://lab-wir.de/"},
+ {"Datum":"21.12.2026","Beginn":"10:00","Ende":"15:00","Organisation":"Back on Track","Raum":"A2 1.08","Veranstaltung":"Bildungsberatung","Typ":"Beratung","Öffentlich":"Ja","Status":"Geplant","Sprache":"Deutsch"},
+ {"Datum":"21.12.2026","Beginn":"17:00","Ende":"21:00","Organisation":"Kinderring Berlin","Raum":"A2 0.F2, Außengelände","Veranstaltung":"Juggle´n Jam Christmas","Typ":"Konzert","Öffentlich":"Ja","Status":"Geplant","Sprache":""},
+ {"Datum":"15.12.2026","Beginn":"17:00","Ende":"21:00","Organisation":"Kinderring Berlin","Raum":"A2 0.F2","Veranstaltung":"Abgesagter Termin","Typ":"Konzert","Öffentlich":"Ja","Status":"Abgesagt"},
+ {"Datum":"04.01.2027","Beginn":"10:00","Ende":"15:00","Organisation":"Back on Track","Raum":"A2 1.08","Veranstaltung":"Bildungsberatung","Typ":"Beratung","Öffentlich":"Ja","Status":"Geplant","Sprache":"Deutsch"},
+ {"Datum":"16.12.2026","Beginn":"19:00","Ende":"20:30","Organisation":"WIR.DE","Raum":"A2 1.04","Veranstaltung":"English Conversation Club","Typ":"Treffen","Öffentlich":"Ja","Status":"Geplant","Sprache":"Englisch, Deutsch","Beschreibung":"Demo: Termin ohne Bild – es erscheint das Logo des Trägers."}
+]
