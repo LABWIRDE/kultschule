@@ -9,11 +9,21 @@ automatisch aus der Tabelle **„KultSchule Belegungsplan“**, Blatt **„Termi
 - Gezeigt werden: Datum, Zeit, Organisation, Raum, Veranstaltung, Typ, Sprache, „Flyer / Link“,
   „Beschreibung“ und „Bild“. **Nie** gezeigt: Ansprechperson, Lärmhinweis, Kalenderlink, Laut?.
 
-## Für die Träger
-- **Beschreibung**: kurzer Text (Absätze mit Leerzeile). Ohne Beschreibung zeigt die Seite nur Titel, Logo und Eckdaten.
-- **Bild**: Link auf eine Bilddatei im Google Drive (JPG/PNG/WebP, max. 20 MB) oder eine öffentliche https-Adresse.
-  Ohne Bild erscheint das Logo des Trägers, ohne Logo der Name.
-- **Logos** liegen hier im Ordner `logos/` (siehe `logos/LIESMICH.txt`).
+## Bilder und Logos
+- **Flyer / Link**: Link auf eine Datei im Google Drive (JPG/PNG/WebP oder PDF, max. 20 MB) → erscheint als Bild,
+  mit dem Logo des Trägers oben rechts. Andere Links (Webseiten) erscheinen nur als Knopf „Flyer / mehr Infos“.
+- Ohne Flyer/Bild zeigt die Karte nur das **Logo** des Trägers (ohne Logo: den Namen).
+- **Logos** liegen im Drive-Ordner „Logos“ (ID in `apps-script/Website_Export.gs`, `KS_LOGO_ORDNER`).
+  Zuordnung Träger → Datei in `logos.json`; fehlt ein Eintrag, wird ein ähnlicher Dateiname gesucht.
+  Das Logo der KultSchule (Kopf der Seite) ist der Eintrag „KultSchule“.
+- Optional später: Spalten „Beschreibung“ und „Bild“ im Blatt „Termine“ (dafür muss `Code.gs` die Spalten kennen,
+  sonst werden sie beim nächtlichen Sortieren nicht mitverschoben und nach 30 Minuten gesperrt).
+
+## Info-Bildschirm im Eingang
+- Einmal `https://kultschule.lab-wir.de/?kiosk=1` öffnen – der Browser merkt sich das (`?kiosk=0` schaltet ab).
+- Schrift und Karten wachsen mit dem Bildschirm (Hochformat: zwei Spalten); es werden genau so viele Termine gezeigt,
+  wie auf den Bildschirm passen. Weitere Seiten wechseln alle 15 Sekunden, per Pfeil oder Wischen.
+- Eine geöffnete Terminseite geht nach 60 Sekunden ohne Berührung zurück; die Seite lädt sich stündlich neu.
 
 ## Technik
 - `apps-script/Website_Export.gs` – Kopie des Exports in der Tabelle (Web-App, „Ausführen als: Ich“).

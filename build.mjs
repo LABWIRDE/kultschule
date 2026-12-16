@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { registerLaden } from "./lib/quelle.mjs";
-import { bildFuer } from "./lib/bild.mjs";
+import { bildFuer, logoDatei } from "./lib/bild.mjs";
 import { berlin } from "./lib/zeit.mjs";
 import { uebersicht, veranstaltung, ics, slugify } from "./lib/render.mjs";
 
@@ -17,7 +17,7 @@ const MONATE_VORAUS = 6;
 const JETZT = process.env.JETZT ? new Date(process.env.JETZT) : new Date();
 
 const warnungen = [];
-const warn = (m) => { warnungen.push(m); console.warn("⚠ " + m); };
+const warn = (m) => { if (warnungen.includes(m)) return; warnungen.push(m); console.warn("⚠ " + m); };
 const v = (z, k) => String(z[k] ?? "").trim();
 const liste = (s) => s.split(/\s*[,;]\s*/).map((x) => x.trim()).filter(Boolean);
 
@@ -29,7 +29,7 @@ function eintrag(z) {
   const titel = v(z, "Veranstaltung");
   if (!titel) return null;
   const link = v(z, "Flyer / Link");
-  const bildFeld = z._bild || null; // vom Export: {driveId, geaendert} oder {url}
+  const bildFeld = z._bild || null; // vom Export: Flyer/Bild {driveId, geaendert, pdf} oder {url}
   return {
     titel,
     org: v(z, "Organisation"),
@@ -48,54 +48,58 @@ function oeffentlich(z) {
   return v(z, "Öffentlich").toLowerCase() === "ja" && !v(z, "Status").toLowerCase().startsWith("abgesagt");
 }
 
-// Logos der Träger: logos/<name-als-slug>.png|svg|jpg|webp (z. B. „WIR.DE“ → logos/wir-de.png)
-function logosLaden() {
-  const dir = path.join(ROOT, "logos");
-  const res = {};
-  if (!fs.existsSync(dir)) return res;
-  for (const f of fs.readdirSync(dir)) {
-    const m = f.match(/^(.+)\.(png|svg|jpe?g|webp)$/i);
-    if (m) res[m[1].toLowerCase()] = `/logos/${f}`;
-  }
-  return res;
-}
-
 // ---------------- Ablauf ----------------
-const zeilen = await registerLaden(process.env.DEMO_DATEI || path.join(ROOT, "fixtures", "demo.json"));
+const daten = await registerLaden(process.env.DEMO_DATEI || path.join(ROOT, "fixtures", "demo.json"));
+const zeilen = daten.termine || [];
+const logoDateien = (daten.logos || []).filter((l) => !l.fehler);
+if ((daten.logos || []).some((l) => l.fehler)) warn("Logo-Ordner auf dem Drive nicht lesbar.");
+const zuordnung = JSON.parse(fs.readFileSync(path.join(ROOT, "logos.json"), "utf8"));
 const bis = new Date(JETZT); bis.setMonth(bis.getMonth() + MONATE_VORAUS);
 const termine = zeilen.filter(oeffentlich).map(eintrag).filter(Boolean)
   .filter((e) => (e.ende || e.start) >= JETZT && e.start <= bis)
   .sort((a, b) => a.start - b.start);
 
-const logos = logosLaden();
 const gesehen = new Map();
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
+
+// Logos (einmal je Träger verarbeiten)
+const logoCache = new Map();
+async function logoFuer(org) {
+  if (logoCache.has(org)) return logoCache.get(org);
+  const datei = logoDatei(org, logoDateien, zuordnung);
+  let r = null;
+  if (datei) {
+    try { r = (await bildFuer(datei, { cacheDir: CACHE, siteDir: OUT, art: "logo" })).klein; }
+    catch (err) { warn(`Logo „${datei.name}“ nicht verarbeitet (${err.message}).`); }
+  } else if (org) warn(`Kein Logo für „${org}“ – Datei in den Drive-Ordner „Logos“ legen und ggf. in logos.json eintragen.`);
+  logoCache.set(org, r);
+  return r;
+}
+const kopfLogo = await logoFuer("KultSchule");
 
 for (const e of termine) {
   e.slug = slugify(`${e.start.toISOString().slice(0, 10)}-${e.titel}`);
   const n = gesehen.get(e.slug) || 0; gesehen.set(e.slug, n + 1);
   if (n) e.slug += "-" + (n + 1);
-  e.logo = logos[slugify(e.org)] || null;
-  if (e.org && !e.logo) warn(`Kein Logo für „${e.org}“ (Datei logos/${slugify(e.org)}.png fehlt).`);
+  e.logo = await logoFuer(e.org);
   e.bild = null;
   if (e.demoBild) e.bild = { klein: e.demoBild, gross: e.demoBild };
   else if (e.bildQuelle) {
-    try { e.bild = await bildFuer(e.bildQuelle, { cacheDir: CACHE, siteDir: OUT }); }
+    try { e.bild = await bildFuer(e.bildQuelle, { cacheDir: CACHE, siteDir: OUT, art: "foto" }); }
     catch (err) { warn(`${e.start.toISOString().slice(0, 10)} „${e.titel}“: Bild nicht verarbeitet (${err.message}).`); }
   }
   if (e.bildQuelle?.fehler) warn(`„${e.titel}“: ${e.bildQuelle.fehler}`);
 }
 
-fs.writeFileSync(path.join(OUT, "index.html"), uebersicht({ termine, aktualisiert: JETZT }));
+fs.writeFileSync(path.join(OUT, "index.html"), uebersicht({ termine, aktualisiert: JETZT, kopfLogo }));
 for (const e of termine) {
   const d = path.join(OUT, e.slug);
   fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, "index.html"), veranstaltung({ e }));
+  fs.writeFileSync(path.join(d, "index.html"), veranstaltung({ e, kopfLogo }));
   fs.writeFileSync(path.join(d, "termin.ics"), ics(e));
 }
 fs.cpSync(path.join(ROOT, "assets"), path.join(OUT, "assets"), { recursive: true });
-fs.cpSync(path.join(ROOT, "logos"), path.join(OUT, "logos"), { recursive: true });
 fs.copyFileSync(path.join(ROOT, "CNAME"), path.join(OUT, "CNAME"));
 
 const BASIS = "https://" + fs.readFileSync(path.join(ROOT, "CNAME"), "utf8").trim();
