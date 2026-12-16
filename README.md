@@ -21,14 +21,14 @@ automatisch aus der Tabelle **„KultSchule Belegungsplan“**, Blatt **„Termi
 
 ## Info-Bildschirm im Eingang
 - Einmal `https://kultschule.lab-wir.de/?kiosk=1` öffnen – der Browser merkt sich das (`?kiosk=0` schaltet ab).
-- Schrift und Karten wachsen mit dem Bildschirm (Hochformat: zwei Spalten); es werden genau so viele Termine gezeigt,
-  wie auf den Bildschirm passen. Weitere Seiten wechseln alle 15 Sekunden, per Pfeil oder Wischen.
-- Eine geöffnete Terminseite geht nach 60 Sekunden ohne Berührung zurück; die Seite lädt sich stündlich neu.
+- Es werden so viele Termine gezeigt, wie auf den Bildschirm passen – immer mindestens alle Termine des nächsten Tages.
+  Der Knopf „Weitere Termine anzeigen“ blendet den Rest ein.
+- Nach 60 Sekunden ohne Berührung: zurück zum Anfang (auch von einer Terminseite); die Seite lädt sich stündlich neu.
 
 ## Technik
 - `apps-script/Website_Export.gs` – Kopie des Exports in der Tabelle (Web-App, „Ausführen als: Ich“).
   Die geheime Adresse liegt als Secret `REGISTER_URL` im Repository.
 - GitHub Actions baut die Seite stündlich (Minute 37), bei jeder Änderung in `main` und per „Run workflow“.
-- Filter als Link: `https://kultschule.lab-wir.de/?org=WIR.DE&raum=A2%201.04`; zum Einbetten `&embed=1`.
+- Filter nach Träger als Link: `https://kultschule.lab-wir.de/?org=WIR.DE`; zum Einbetten `&embed=1`.
 - `events.json` – kommende Termine als JSON.
 - Lokal testen (Demo-Daten): `npm install && node build.mjs`, Ergebnis in `_site/`.

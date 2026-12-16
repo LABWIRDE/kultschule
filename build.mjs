@@ -67,22 +67,23 @@ fs.mkdirSync(OUT, { recursive: true });
 const logoCache = new Map();
 async function logoFuer(org) {
   if (logoCache.has(org)) return logoCache.get(org);
-  const datei = logoDatei(org, logoDateien, zuordnung);
-  let r = null;
-  if (datei) {
-    try { r = (await bildFuer(datei, { cacheDir: CACHE, siteDir: OUT, art: "logo" })).klein; }
+  const dateien = logoDatei(org, logoDateien, zuordnung);
+  const r = [];
+  for (const datei of dateien) {
+    try { r.push((await bildFuer(datei, { cacheDir: CACHE, siteDir: OUT, art: "logo" })).klein); }
     catch (err) { warn(`Logo „${datei.name}“ nicht verarbeitet (${err.message}).`); }
-  } else if (org) warn(`Kein Logo für „${org}“ – Datei in den Drive-Ordner „Logos“ legen und ggf. in logos.json eintragen.`);
+  }
+  if (!dateien.length && org) warn(`Kein Logo für „${org}“ – Datei in den Drive-Ordner „Logos“ legen und ggf. in logos.json eintragen.`);
   logoCache.set(org, r);
   return r;
 }
-const kopfLogo = await logoFuer("KultSchule");
+const kopfLogo = (await logoFuer("KultSchule"))[0] || null;
 
 for (const e of termine) {
   e.slug = slugify(`${e.start.toISOString().slice(0, 10)}-${e.titel}`);
   const n = gesehen.get(e.slug) || 0; gesehen.set(e.slug, n + 1);
   if (n) e.slug += "-" + (n + 1);
-  e.logo = await logoFuer(e.org);
+  e.logos = await logoFuer(e.org);
   e.bild = null;
   if (e.demoBild) e.bild = { klein: e.demoBild, gross: e.demoBild };
   else if (e.bildQuelle) {

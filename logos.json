@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Zuordnung Träger → Datei im Drive-Ordner „Logos“. Fehlt ein Träger hier, sucht die Website ein Logo mit ähnlichem Dateinamen.",
+  "_hinweis": "Zuordnung Träger → Datei im Drive-Ordner „Logos“. Mehrere Logos als Liste [\"a.png\", \"b.jpg\"]. Fehlt ein Träger hier, sucht die Website ein Logo mit ähnlichem Dateinamen.",
   "KultSchule": "Logo_KultSchule.png",
   "WIR.DE": "WIR.DE_1.png",
   "Back on Track": "Logo-Back-on-Track.jpg",
@@ -8,5 +8,5 @@
   "Canzonetta e.V.": "Canzonetta-positiv (1).jpg",
   "Kiezkieken": "kiezkieken_de_logo.jpg",
   "Vereinigung der Vietnamesen": "Logo_V.d.Vietnamesen 24.08.2026.png",
-  "PAD gGmbH": "Logo_pad_gGmbH.jpg"
+  "PAD gGmbH": ["Logo_pad_gGmbH.jpg", "STK-Logo klein_jpg.jpg"]
 }
