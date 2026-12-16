@@ -1,7 +1,0 @@
-Logos der Träger in der KultSchule.
-Dateiname = Name aus der Spalte „Organisation“, klein geschrieben, Sonderzeichen und Leerzeichen als „-“,
-ä→ae, ö→oe, ü→ue, ß→ss. Beispiele:
-  WIR.DE            → wir-de.png
-  Garage 10 e.V.    → garage-10-e-v.png
-  Kinderring Berlin → kinderring-berlin.svg
-Formate: png, svg, jpg, webp. Fehlt ein Logo, zeigt die Seite den Namen des Trägers.
