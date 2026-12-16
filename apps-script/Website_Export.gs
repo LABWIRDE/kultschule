@@ -9,7 +9,8 @@
  * Ausgegeben werden NUR:
  *  - Zeilen aus „Termine“ mit „Öffentlich“ = Ja, „Status“ nicht „Abgesagt“, Datum ab heute
  *  - NUR die Spalten aus OEFFENTLICHE_SPALTEN (nie Ansprechperson, Lärmhinweis, Kalenderlink …)
- *  - Bilder, die in der Spalte „Bild“ dieser Zeilen verlinkt sind, nie andere Dateien
+ *  - Bilder, die in „Flyer / Link“ (oder „Bild“) dieser Zeilen verlinkt sind, und die Logos aus KS_LOGO_ORDNER
+ *  - die Namen aus dem Blatt „Organisationen“ (nur Spalte A), damit die Website Logos zuordnen kann
  *
  *  ?token=…&action=events          → JSON {termine:[…]}
  *  ?token=…&action=bild&id=<Datei> → JSON {mime, data(base64)} eines erlaubten Bildes
@@ -23,6 +24,8 @@ const KS_OEFFENTLICHE_SPALTEN = [
 const KS_BILD_MIME = /^image\/(jpeg|png|webp)$/;
 const KS_MAX_BYTES = 20 * 1024 * 1024;
 const KS_TOKEN_KEY = 'WEBSITE_TOKEN';
+const KS_LOGO_ORDNER = '1t5JIcKKJErSsuyVYL42hm_73RQ-x7P1e'; // Ordner „Logos“ (Logos der Träger und der KultSchule)
+const KS_ORG_BLATT = 'Organisationen';
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -43,7 +46,8 @@ function ksTermine_() {
   const roh = sh.getDataRange().getValues();
   const kopf = werte[0].map((s) => String(s).trim());
   const idx = (k) => kopf.indexOf(k);
-  const iDatum = idx('Datum'), iPub = idx('Öffentlich'), iStatus = idx('Status'), iBild = idx('Bild');
+  const iDatum = idx('Datum'), iPub = idx('Öffentlich'), iStatus = idx('Status');
+  const iBild = idx('Bild') >= 0 ? idx('Bild') : idx('Flyer / Link');
   const tz = Session.getScriptTimeZone();
   const heute = new Date(); heute.setHours(0, 0, 0, 0);
 
@@ -68,22 +72,47 @@ function ksTermine_() {
     }
     termine.push(t);
   }
+  const logos = ksLogos_(erlaubt);
   ksSpeichereErlaubt_(erlaubt);
-  return { aktualisiert: new Date().toISOString(), termine: termine };
+  return { aktualisiert: new Date().toISOString(), termine: termine, logos: logos, organisationen: ksOrganisationen_() };
+}
+
+function ksLogos_(erlaubt) {
+  const liste = [];
+  try {
+    const it = DriveApp.getFolderById(KS_LOGO_ORDNER).getFiles();
+    while (it.hasNext()) {
+      const f = it.next();
+      if (!KS_BILD_MIME.test(f.getMimeType()) || f.getSize() > KS_MAX_BYTES) continue;
+      erlaubt[f.getId()] = 1;
+      liste.push({ driveId: f.getId(), name: f.getName(), geaendert: f.getLastUpdated().toISOString() });
+    }
+  } catch (err) {
+    liste.push({ fehler: 'Logo-Ordner nicht lesbar' });
+  }
+  return liste;
+}
+
+function ksOrganisationen_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(KS_ORG_BLATT);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues().map((z) => String(z[0]).trim()).filter(String);
 }
 
 function ksBildQuelle_(link, erlaubt) {
   if (!link) return null;
   const m = link.match(/\/d\/([\w-]{20,})/) || link.match(/[?&]id=([\w-]{20,})/);
-  if (!m) return /^https:\/\//.test(link) ? { url: link } : null;
+  // andere Adressen nur, wenn sie direkt auf ein Bild zeigen (sonst ist es ein normaler Link, kein Bild)
+  if (!m) return /^https:\/\/\S+\.(jpe?g|png|webp)(\?.*)?$/i.test(link) ? { url: link } : null;
   try {
     const f = DriveApp.getFileById(m[1]);
-    if (!KS_BILD_MIME.test(f.getMimeType())) return { fehler: 'Bild muss JPG, PNG oder WebP sein' };
+    const pdf = f.getMimeType() === 'application/pdf';
+    if (!pdf && !KS_BILD_MIME.test(f.getMimeType())) return { fehler: 'Flyer/Bild muss JPG, PNG, WebP oder PDF sein' };
     if (f.getSize() > KS_MAX_BYTES) return { fehler: 'Bild ist größer als 20 MB' };
     erlaubt[f.getId()] = 1;
-    return { driveId: f.getId(), geaendert: f.getLastUpdated().toISOString() };
+    return { driveId: f.getId(), geaendert: f.getLastUpdated().toISOString(), pdf: pdf };
   } catch (err) {
-    return { fehler: 'Bild auf dem Drive nicht lesbar' };
+    return { fehler: 'Flyer/Bild auf dem Drive nicht lesbar (Freigabe?)' };
   }
 }
 
@@ -98,7 +127,9 @@ function ksIstErlaubt_(id) {
 function ksBild_(id) {
   if (!id || !/^[\w-]{20,}$/.test(id)) return { fehler: 'ungültige ID' };
   if (!ksIstErlaubt_(id)) { ksTermine_(); if (!ksIstErlaubt_(id)) return { fehler: 'nicht erlaubt' }; }
-  const blob = DriveApp.getFileById(id).getBlob();
+  const f = DriveApp.getFileById(id);
+  const blob = f.getMimeType() === 'application/pdf' ? f.getThumbnail() : f.getBlob();
+  if (!blob) return { fehler: 'kein Vorschaubild' };
   return { mime: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
 }
 
@@ -121,6 +152,9 @@ function websiteGithubZeile() {
 /** Test im Editor: wie viele Termine würden auf der Website erscheinen? */
 function websiteExportTesten() {
   const d = ksTermine_();
-  console.log(d.termine.length + ' öffentliche Termine, davon mit Bild: ' + d.termine.filter((t) => t._bild && !t._bild.fehler).length);
+  console.log(d.termine.length + ' öffentliche Termine, davon mit Bild/Flyer: ' + d.termine.filter((t) => t._bild && !t._bild.fehler).length);
+  console.log('Logos: ' + d.logos.map((l) => l.name).join(' | '));
+  console.log('Organisationen: ' + d.organisationen.join(' | '));
+  console.log('Träger der Termine: ' + Array.from(new Set(d.termine.map((t) => t['Organisation']))).join(' | '));
   d.termine.filter((t) => t._bild && t._bild.fehler).forEach((t) => console.log(t['Datum'] + ' ' + t['Veranstaltung'] + ': ' + t._bild.fehler));
 }
