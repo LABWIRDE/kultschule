@@ -1,5 +1,5 @@
 // Filter nach Träger (als Link teilbar), abgelaufene Karten ausblenden, Einbettung,
-// Info-Bildschirm (?kiosk=1, wird im Browser gemerkt; ?kiosk=0 schaltet ab):
+// Info-Bildschirm (?kiosk=1, gilt für diesen Browser-Tab; ?kiosk=0 schaltet ab):
 //   es werden so viele Termine gezeigt, wie auf den Bildschirm passen – mindestens alle des nächsten Tages;
 //   „Weitere Termine anzeigen“ blendet den Rest ein. Nach 60 s ohne Berührung zurück zum Anfang.
 (function () {
@@ -7,9 +7,10 @@
   var embed = params.get("embed") === "1";
   var kiosk = false;
   try {
-    if (params.get("kiosk") === "1") localStorage.setItem("kiosk", "1");
-    if (params.get("kiosk") === "0") localStorage.removeItem("kiosk");
-    kiosk = localStorage.getItem("kiosk") === "1";
+    localStorage.removeItem("kiosk"); // alte Einstellung (galt dauerhaft für den ganzen Browser) entfernen
+    if (params.get("kiosk") === "1") sessionStorage.setItem("kiosk", "1");
+    if (params.get("kiosk") === "0") sessionStorage.removeItem("kiosk");
+    kiosk = sessionStorage.getItem("kiosk") === "1";
   } catch (e) { kiosk = params.get("kiosk") === "1"; }
   if (kiosk) document.documentElement.classList.add("kiosk");
   if (embed) document.querySelectorAll("a.karte").forEach(function (a) { a.target = "_top"; });
@@ -68,11 +69,13 @@
     mehr.hidden = true;
     if (offen || !passend.length) return;
     var ersterTag = passend[0].dataset.tag;
+    var ersteZeile = passend[0].offsetTop;
     var unten = innerHeight - 110; // Platz für den Knopf
     var n = 0;
     passend.forEach(function (k, i) {
       var r = k.getBoundingClientRect();
-      var passt = r.bottom + (scrollY || 0) <= unten || k.dataset.tag === ersterTag;
+      // passt auf den Bildschirm, gehört zum nächsten Tag oder steht in der ersten Reihe
+      var passt = r.bottom + (scrollY || 0) <= unten || k.dataset.tag === ersterTag || k.offsetTop === ersteZeile;
       if (passt && n === i) n++;
     });
     n = Math.max(n, 1);
