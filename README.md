@@ -5,7 +5,7 @@ automatisch aus der Tabelle **„KultSchule Belegungsplan“**, Blatt **„Termi
 
 ## Was erscheint auf der Website
 - Zeilen mit **„Öffentlich“ = Ja** oder **Anmeldung** und **„Status“ ≠ Abgesagt**, nur kommende Termine (bis 6 Monate voraus).
-- „Anmeldung“ erscheint mit dem orangen Hinweis **„Mit Anmeldung“**; ein Link in „Flyer / Link“ (kein Bild) wird zum Knopf „Jetzt anmelden“.
+- „Anmeldung“ erscheint mit dem Schlagwort **„Anmeldung“** (wie Art und Sprache); ein Link in „Flyer / Link“ (kein Bild) wird zum Knopf „Jetzt anmelden“.
 - Termine mit „Nein“ erscheinen nicht.
 - Gezeigt werden: Datum, Zeit, Organisation, Raum, Veranstaltung, Typ, Sprache, „Flyer / Link“,
   „Beschreibung“ und „Bild“. **Nie** gezeigt: Ansprechperson, Lärmhinweis, Kalenderlink, Laut?.
