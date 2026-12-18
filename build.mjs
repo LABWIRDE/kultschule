@@ -1,5 +1,5 @@
 // Baut kultschule.lab-wir.de aus dem Blatt „Termine“ der Tabelle „KultSchule Belegungsplan“.
-// Öffentlich: „Öffentlich“ = Ja, „Status“ nicht „Abgesagt“, nur kommende Termine (bis 6 Monate voraus).
+// Öffentlich: „Öffentlich“ = Ja oder Anmeldung (mit Hinweis „Mit Anmeldung“), „Status“ nicht „Abgesagt“, nur kommende Termine (bis 6 Monate voraus).
 // Der Website-Export in der Tabelle liefert schon nur diese Zeilen und nur die öffentlichen Spalten;
 // hier wird zur Sicherheit noch einmal gefiltert. Ansprechperson, Lärmhinweis usw. werden nie gelesen.
 
@@ -38,6 +38,7 @@ function eintrag(z) {
     typ: v(z, "Typ"),
     sprachen: liste(v(z, "Sprache")),
     beschreibung: v(z, "Beschreibung"),
+    anmeldung: v(z, "Öffentlich").toLowerCase().startsWith("anmeld"),
     link: /^https?:\/\//.test(link) ? link : "",
     bildQuelle: bildFeld,
     demoBild: v(z, "_demoBild"),
@@ -46,7 +47,8 @@ function eintrag(z) {
 }
 
 function oeffentlich(z) {
-  return v(z, "Öffentlich").toLowerCase() === "ja" && !v(z, "Status").toLowerCase().startsWith("abgesagt");
+  const pub = v(z, "Öffentlich").toLowerCase();
+  return (pub === "ja" || pub.startsWith("anmeld")) && !v(z, "Status").toLowerCase().startsWith("abgesagt");
 }
 
 // ---------------- Ablauf ----------------
