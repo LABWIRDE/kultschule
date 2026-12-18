@@ -20,15 +20,15 @@ automatisch aus der Tabelle **„KultSchule Belegungsplan“**, Blatt **„Termi
   sonst werden sie beim nächtlichen Sortieren nicht mitverschoben und nach 30 Minuten gesperrt).
 
 ## Info-Bildschirm im Eingang
-- Einmal `https://kultschule.lab-wir.de/?kiosk=1` öffnen – der Browser merkt sich das (`?kiosk=0` schaltet ab).
-- Es werden so viele Termine gezeigt, wie auf den Bildschirm passen – immer mindestens alle Termine des nächsten Tages.
+- Am Bildschirm `https://kultschule.lab-wir.de/?kiosk=1` öffnen (am besten als Startseite des Browsers). Der Modus gilt nur in diesem Tab; normale Besucher sehen immer alle Termine.
+- Es werden so viele Termine gezeigt, wie auf den Bildschirm passen – immer mindestens die erste Reihe und alle Termine des nächsten Tages.
   Der Knopf „Weitere Termine anzeigen“ blendet den Rest ein.
-- Nach 60 Sekunden ohne Berührung: zurück zum Anfang (auch von einer Terminseite); die Seite lädt sich stündlich neu.
+- Nach 60 Sekunden ohne Berührung: zurück zum Anfang (auch von einer Terminseite); die Seite lädt sich alle 5 Minuten neu.
 
 ## Technik
 - `apps-script/Website_Export.gs` – Kopie des Exports in der Tabelle (Web-App, „Ausführen als: Ich“).
   Die geheime Adresse liegt als Secret `REGISTER_URL` im Repository.
-- GitHub Actions baut die Seite stündlich (Minute 37), bei jeder Änderung in `main` und per „Run workflow“.
+- GitHub Actions liest die Tabelle alle 5 Minuten und veröffentlicht nur, wenn sich etwas geändert hat; außerdem bei jeder Änderung in `main` und per „Run workflow“. (GitHub startet geplante Läufe manchmal einige Minuten verspätet.)
 - Filter nach Träger als Link: `https://kultschule.lab-wir.de/?org=WIR.DE`; zum Einbetten `&embed=1`.
 - `events.json` – kommende Termine als JSON.
 - Lokal testen (Demo-Daten): `npm install && node build.mjs`, Ergebnis in `_site/`.

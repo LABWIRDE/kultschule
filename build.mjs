@@ -5,6 +5,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { registerLaden } from "./lib/quelle.mjs";
 import { bildFuer, logoDatei } from "./lib/bild.mjs";
 import { berlin } from "./lib/zeit.mjs";
@@ -51,6 +52,13 @@ function oeffentlich(z) {
 // ---------------- Ablauf ----------------
 const daten = await registerLaden(process.env.DEMO_DATEI || path.join(ROOT, "fixtures", "demo.json"));
 const zeilen = daten.termine || [];
+// Fingerabdruck des Inhalts: ändert er sich nicht, wird nicht neu veröffentlicht (siehe deploy.yml)
+{
+  const { aktualisiert, ...inhalt } = daten;
+  const tag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(JETZT);
+  const hash = crypto.createHash("sha1").update(JSON.stringify(inhalt) + tag + (process.env.GITHUB_SHA || "")).digest("hex").slice(0, 16);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `inhalt=${hash}\n`);
+}
 const logoDateien = (daten.logos || []).filter((l) => !l.fehler);
 if ((daten.logos || []).some((l) => l.fehler)) warn("Logo-Ordner auf dem Drive nicht lesbar.");
 const zuordnung = JSON.parse(fs.readFileSync(path.join(ROOT, "logos.json"), "utf8"));
