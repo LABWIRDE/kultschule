@@ -7,7 +7,7 @@
  * und liegen NUR als Secret REGISTER_URL im GitHub-Repository LABWIRDE/kultschule.
  *
  * Ausgegeben werden NUR:
- *  - Zeilen aus „Termine“ mit „Öffentlich“ = Ja, „Status“ nicht „Abgesagt“, Datum ab heute
+ *  - Zeilen aus „Termine“ mit „Öffentlich“ = Ja oder Anmeldung, „Status“ nicht „Abgesagt“, Datum ab heute
  *  - NUR die Spalten aus OEFFENTLICHE_SPALTEN (nie Ansprechperson, Lärmhinweis, Kalenderlink …)
  *  - Bilder, die in „Flyer / Link“ (oder „Bild“) dieser Zeilen verlinkt sind, und die Logos aus KS_LOGO_ORDNER
  *  - die Namen aus dem Blatt „Organisationen“ (nur Spalte A), damit die Website Logos zuordnen kann
@@ -54,7 +54,8 @@ function ksTermine_() {
   const termine = [], erlaubt = {};
   for (let r = 1; r < werte.length; r++) {
     const z = werte[r];
-    if (String(z[iPub] || '').trim().toLowerCase() !== 'ja') continue;
+    const pub = String(z[iPub] || '').trim().toLowerCase();
+    if (pub !== 'ja' && pub.indexOf('anmeld') !== 0) continue; // „Nein“ bleibt intern
     if (String(z[iStatus] || '').trim().toLowerCase().indexOf('abgesagt') === 0) continue;
     const d = roh[r][iDatum];
     if (!(d instanceof Date) || d < heute) continue;
